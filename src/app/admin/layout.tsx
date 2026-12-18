@@ -1,11 +1,5 @@
-import { redirect } from 'next/navigation'
-import { getAdminUser } from '@/lib/admin'
-
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  // Seul le compte ADMIN_EMAIL accède à l'admin, pas n'importe quel connecté.
-  const user = await getAdminUser()
-
-  if (!user) redirect('/admin/login')
-
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  // Pas de garde ici : elle bloquerait aussi /admin/login et
+  // /admin/reset-password. La protection est dans page.tsx (dashboard).
   return <>{children}</>
 }

@@ -1,7 +1,13 @@
+import { redirect } from 'next/navigation'
 import { createClient, createAdminSupabase } from '@/lib/supabase-server'
+import { getAdminUser } from '@/lib/admin'
 import AdminDashboard from '@/components/admin/AdminDashboard'
 
 export default async function AdminPage() {
+  // Seul le compte ADMIN_EMAIL accède au dashboard.
+  const adminUser = await getAdminUser()
+  if (!adminUser) redirect('/admin/login')
+
   const supabase = await createClient()
   const admin = createAdminSupabase()
 
