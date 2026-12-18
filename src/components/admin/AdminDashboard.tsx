@@ -443,10 +443,10 @@ function CertificatesTab({ certs, setCerts }: { certs: Certificate[]; setCerts: 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <h2 style={{ fontWeight: 700, fontSize: '1.4rem', color: 'var(--text)', letterSpacing: '-0.02em' }}>Certifications & Diplômes</h2>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <input ref={autoRef} type="file" accept="image/*" style={{ display: 'none' }}
+          <input ref={autoRef} type="file" accept="image/*,.pdf" style={{ display: 'none' }}
             onChange={(e) => { const f = e.target.files?.[0]; if (f) analyzeImage(f); e.target.value = '' }} />
           <button onClick={() => autoRef.current?.click()} disabled={analyzing} className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem' }}>
-            <Sparkles size={15} /> {analyzing ? 'Lecture IA…' : 'Uploader l\'image, l\'IA remplit tout'}
+            <Sparkles size={15} /> {analyzing ? 'Lecture IA…' : 'Uploader image/PDF, l\'IA remplit tout'}
           </button>
           <button onClick={() => setForm({ title: '', issuer: '', issue_date: '' })} className="btn-ghost" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem' }}>
             <Plus size={15} /> Manuel

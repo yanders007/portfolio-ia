@@ -11,7 +11,7 @@ export default function Hero({ profile }: Props) {
 
   // Effet typewriter sur le mot qui change
   useEffect(() => {
-    const words = ['logiciels.', 'systèmes sécurisés.', "l'IA."]
+    const words = ['des logiciels.', 'des systèmes sécurisés.', "de l'IA."]
     let wi = 0, ci = 0, deleting = false
     const span = greetRef.current
     if (!span) return
@@ -116,7 +116,7 @@ export default function Hero({ profile }: Props) {
           className="animate-fade-up delay-200 subheadline"
           style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}
         >
-          Je construis des{' '}
+          Je construis{' '}
           <span
             ref={greetRef}
             style={{
