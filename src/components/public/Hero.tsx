@@ -33,6 +33,7 @@ export default function Hero({ profile }: Props) {
   return (
     <section
       id="hero"
+      className="hero-bg"
       style={{
         minHeight: '100vh',
         display: 'flex',
@@ -64,7 +65,7 @@ export default function Hero({ profile }: Props) {
                 width: '72px',
                 height: '72px',
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, var(--accent), #a78bfa)',
+                background: 'linear-gradient(135deg, var(--accent), #38bdf8)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -100,7 +101,7 @@ export default function Hero({ profile }: Props) {
           Bonjour, je suis<br />
           <span
             style={{
-              background: 'linear-gradient(135deg, var(--accent), #a78bfa)',
+              background: 'linear-gradient(135deg, var(--accent), #38bdf8)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text',
