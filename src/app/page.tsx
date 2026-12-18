@@ -6,6 +6,7 @@ import Skills from '@/components/public/Skills'
 import Certificates from '@/components/public/Certificates'
 import Contact from '@/components/public/Contact'
 import Footer from '@/components/public/Footer'
+import MotionBackground from '@/components/public/MotionBackground'
 
 export const revalidate = 60 // Revalide toutes les 60s (ISR)
 
@@ -30,6 +31,7 @@ export default async function PortfolioPage() {
 
   return (
     <main style={{ background: 'var(--bg)', minHeight: '100vh' }}>
+      <MotionBackground />
       <Navbar name={profile?.name ?? 'Portfolio'} />
       <Hero profile={profile} />
       <Projects projects={projects ?? []} />

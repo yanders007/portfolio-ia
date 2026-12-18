@@ -109,7 +109,12 @@ export default function Hero({ profile }: Props) {
               backgroundClip: 'text',
             }}
           >
-            {name}
+            {name.split('').map((ch, i) => (
+              <span key={i} className="hero-letter" data-i={i}
+                style={{ display: 'inline-block', willChange: 'transform, opacity' }}>
+                {ch === ' ' ? '\u00A0' : ch}
+              </span>
+            ))}
           </span>
         </h1>
 
