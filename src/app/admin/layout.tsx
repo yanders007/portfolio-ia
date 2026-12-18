@@ -1,9 +1,9 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase-server'
+import { getAdminUser } from '@/lib/admin'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  // Seul le compte ADMIN_EMAIL accède à l'admin, pas n'importe quel connecté.
+  const user = await getAdminUser()
 
   if (!user) redirect('/admin/login')
 

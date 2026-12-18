@@ -1,15 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
-import { createClient } from '@/lib/supabase-server'
+import { getAdminUser } from '@/lib/admin'
 import { createAdminSupabase } from '@/lib/supabase-server'
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
+// Limite de fréquence : chaque appel consomme la clé Anthropic.
+let lastRankAt = 0
+const RANK_MIN_INTERVAL_MS = 60_000
+
 export async function POST(req: NextRequest) {
-  // Auth check
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  // Admin exact uniquement (e-mail == ADMIN_EMAIL), pas juste « connecté ».
+  const user = await getAdminUser()
   if (!user) return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+
+  const now = Date.now()
+  if (now - lastRankAt < RANK_MIN_INTERVAL_MS) {
+    return NextResponse.json(
+      { error: 'Classement déjà lancé récemment, réessaie dans une minute' },
+      { status: 429 }
+    )
+  }
+  lastRankAt = now
 
   const admin = createAdminSupabase()
 
@@ -59,7 +71,7 @@ ${JSON.stringify(certs, null, 2)}`
     const clean = text.replace(/```json|```/g, '').trim()
     parsed = JSON.parse(clean)
   } catch {
-    return NextResponse.json({ error: 'Réponse IA invalide', raw: text }, { status: 500 })
+    return NextResponse.json({ error: 'Réponse IA invalide' }, { status: 500 })
   }
 
   // Mettre à jour les scores en base

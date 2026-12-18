@@ -70,11 +70,16 @@ CREATE POLICY "Public read projects"     ON projects     FOR SELECT USING (true)
 CREATE POLICY "Public read skills"       ON skills       FOR SELECT USING (true);
 CREATE POLICY "Public read certificates" ON certificates FOR SELECT USING (true);
 
--- Écriture admin seulement (utilisateur authentifié)
-CREATE POLICY "Admin all profile"      ON profile      FOR ALL USING (auth.role() = 'authenticated');
-CREATE POLICY "Admin all projects"     ON projects     FOR ALL USING (auth.role() = 'authenticated');
-CREATE POLICY "Admin all skills"       ON skills       FOR ALL USING (auth.role() = 'authenticated');
-CREATE POLICY "Admin all certificates" ON certificates FOR ALL USING (auth.role() = 'authenticated');
+-- Écriture admin seulement : le compte dont l'e-mail est EXACTEMENT
+-- l'adresse admin. « Authentifié » ne suffit pas : si les inscriptions
+-- publiques sont ouvertes, n'importe qui deviendrait admin.
+-- ⚠️ Remplace TON_EMAIL_ADMIN par ton vrai e-mail avant d'exécuter,
+-- et ferme les inscriptions publiques dans Supabase
+-- (Authentication > Providers > Email > "Allow new users to sign up" : OFF).
+CREATE POLICY "Admin all profile"      ON profile      FOR ALL USING ((auth.jwt() ->> 'email') = 'TON_EMAIL_ADMIN');
+CREATE POLICY "Admin all projects"     ON projects     FOR ALL USING ((auth.jwt() ->> 'email') = 'TON_EMAIL_ADMIN');
+CREATE POLICY "Admin all skills"       ON skills       FOR ALL USING ((auth.jwt() ->> 'email') = 'TON_EMAIL_ADMIN');
+CREATE POLICY "Admin all certificates" ON certificates FOR ALL USING ((auth.jwt() ->> 'email') = 'TON_EMAIL_ADMIN');
 
 -- ============================================================
 -- Storage bucket pour les certifs (privé)
@@ -83,19 +88,21 @@ INSERT INTO storage.buckets (id, name, public)
 VALUES ('certificates', 'certificates', false)
 ON CONFLICT DO NOTHING;
 
--- Lecture via signed URL (tout le monde peut lire via URL signée)
-CREATE POLICY "Signed URL read certs"
+-- Lecture du bucket : admin seulement. Les visiteurs passent par
+-- /api/view, qui génère une URL signée côté serveur (service role) ;
+-- aucune policy publique n'est nécessaire pour ça.
+CREATE POLICY "Admin read certs"
   ON storage.objects FOR SELECT
-  USING (bucket_id = 'certificates');
+  USING (bucket_id = 'certificates' AND (auth.jwt() ->> 'email') = 'TON_EMAIL_ADMIN');
 
--- Upload/delete pour les admins seulement
+-- Upload/delete pour l'admin seulement (e-mail exact, voir plus haut)
 CREATE POLICY "Admin upload certs"
   ON storage.objects FOR INSERT
-  WITH CHECK (bucket_id = 'certificates' AND auth.role() = 'authenticated');
+  WITH CHECK (bucket_id = 'certificates' AND (auth.jwt() ->> 'email') = 'TON_EMAIL_ADMIN');
 
 CREATE POLICY "Admin delete certs"
   ON storage.objects FOR DELETE
-  USING (bucket_id = 'certificates' AND auth.role() = 'authenticated');
+  USING (bucket_id = 'certificates' AND (auth.jwt() ->> 'email') = 'TON_EMAIL_ADMIN');
 
 -- ============================================================
 -- Profil par défaut
