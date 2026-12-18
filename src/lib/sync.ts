@@ -110,8 +110,10 @@ export async function rankContent() {
 
   const prompt = `Tu es un expert RH et recruteur tech senior. Évalue le portfolio d'un développeur junior (Software Engineering, Cybersécurité, IA). Pour chaque élément, score de pertinence 0-100 : impact, valeur professionnelle, impression, rareté (cybersécurité + IA = haute valeur).
 
+Estime aussi son GPA global approximatif sur 4.0, en fonction de l'ensemble : niveau et nombre de compétences, certifications obtenues, qualité des projets. Sois réaliste et exigeant (4.0 = exceptionnel, 3.0 = solide, 2.0 = moyen).
+
 Réponds UNIQUEMENT en JSON valide :
-{"projects":[{"id":"...","score":85,"reason":"court résumé"}],"skills":[{"id":"...","score":90,"reason":"..."}],"certificates":[{"id":"...","score":75,"reason":"..."}]}
+{"gpa":3.2,"gpa_reason":"court résumé","projects":[{"id":"...","score":85,"reason":"court résumé"}],"skills":[{"id":"...","score":90,"reason":"..."}],"certificates":[{"id":"...","score":75,"reason":"..."}]}
 
 PROJETS:
 ${JSON.stringify(projects, null, 2)}
@@ -135,7 +137,17 @@ ${JSON.stringify(certs, null, 2)}`
       admin.from('certificates').update({ relevance_score: score, ai_reasoning: reason, updated_at: now }).eq('id', id)),
   ])
   const errors = updates.filter((u) => u.error).map((u) => u.error?.message)
+  const gpa = Math.max(0, Math.min(4, Number(parsed.gpa) || 0))
+  if (gpa > 0) {
+    const { data: prof } = await admin.from('profile').select('id').single()
+    if (prof) {
+      await admin.from('profile').update({
+        gpa, gpa_reasoning: String(parsed.gpa_reason ?? '').slice(0, 300),
+      }).eq('id', prof.id)
+    }
+  }
   return {
+    gpa: gpa || undefined,
     ranked: {
       projects: parsed.projects?.length ?? 0,
       skills: parsed.skills?.length ?? 0,

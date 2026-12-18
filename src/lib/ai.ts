@@ -137,7 +137,11 @@ export async function aiChat(
           tokenDead = true
           break
         }
-        // 404/429/5xx = modèle indisponible ou saturé : modèle suivant.
+        // 404/429/5xx = modèle indisponible ou saturé : modèle suivant,
+        // avec une petite pause si c'est un rate limit.
+        if (res.status === 429) {
+          await new Promise((r) => setTimeout(r, 3000))
+        }
       } catch {
         lastError = 'Erreur réseau OpenRouter'
       }

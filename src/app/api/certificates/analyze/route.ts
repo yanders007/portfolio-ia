@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
 
   let extracted: any = {}
   let model = ''
+  let warning: string | undefined
   try {
     if (sniffed.fileType === 'image') {
       const dataUrl = `data:${sniffed.mime};base64,${buffer.toString('base64')}`
@@ -67,7 +68,8 @@ export async function POST(req: NextRequest) {
       extracted = parseAiJson<any>(result.text)
     } else {
       // PDF : extraction du texte embarqué, puis analyse par l'IA.
-      const pdfParse = (await import('pdf-parse')).default
+      // Import direct : l'index de pdf-parse tente de lire un fichier de test en serverless.
+      const pdfParse = (await import('pdf-parse/lib/pdf-parse.js')).default
       const { text } = await pdfParse(buffer)
       if (text.trim().length < 30) throw new Error('PDF scanné sans texte')
       const result = await aiChat([{
@@ -77,9 +79,10 @@ export async function POST(req: NextRequest) {
       model = result.model
       extracted = parseAiJson<any>(result.text)
     }
-  } catch {
-    // Le fichier est stocké ; l'admin pourra compléter à la main
-    // (cas typique : PDF scanné en image, sans texte extractible).
+  } catch (e) {
+    // Le fichier est stocké ; l'admin pourra compléter à la main ou
+    // relancer l'analyse (cas typique : PDF scanné sans texte).
+    warning = e instanceof Error ? e.message : 'Analyse IA échouée'
     extracted = { title: 'Certificat à compléter', issuer: 'À compléter' }
   }
 
@@ -94,5 +97,5 @@ export async function POST(req: NextRequest) {
   }).select().single()
   if (error) return NextResponse.json({ error: 'Échec enregistrement certificat' }, { status: 500 })
 
-  return NextResponse.json({ success: true, certificate: cert, model })
+  return NextResponse.json({ success: true, certificate: cert, model, warning })
 }

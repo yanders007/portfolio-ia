@@ -66,15 +66,15 @@ export default function AdminDashboard({ profile: initProfile, projects: initPro
   ] as const
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', fontFamily: '-apple-system, BlinkMacSystemFont, Inter, sans-serif' }}>
+    <div className="admin-shell" style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', fontFamily: '-apple-system, BlinkMacSystemFont, Inter, sans-serif' }}>
 
       {/* ── Sidebar ── */}
-      <aside style={{ width: '240px', flexShrink: 0, background: 'var(--bg-card)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', padding: '1.5rem 1rem' }}>
+      <aside className="admin-sidebar" style={{ width: '240px', flexShrink: 0, background: 'var(--bg-card)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', padding: '1.5rem 1rem' }}>
         <div style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--text)', letterSpacing: '-0.02em', marginBottom: '2rem', padding: '0 0.5rem' }}>
           ⚡ Admin Portfolio
         </div>
 
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', flexGrow: 1 }}>
+        <nav className="admin-nav" style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', flexGrow: 1 }}>
           {NAV.map(({ id, icon: Icon, label }) => (
             <button
               key={id}
@@ -119,7 +119,7 @@ export default function AdminDashboard({ profile: initProfile, projects: initPro
       </aside>
 
       {/* ── Contenu principal ── */}
-      <main style={{ flexGrow: 1, padding: '2rem', overflowY: 'auto' }}>
+      <main className="admin-main" style={{ flexGrow: 1, padding: '2rem', overflowY: 'auto', minWidth: 0 }}>
         {tab === 'overview'     && <Overview projects={projects} skills={skills} certs={certs} />}
         {tab === 'projects'     && <ProjectsTab projects={projects} setProjects={setProjects} />}
         {tab === 'skills'       && <SkillsTab skills={skills} setSkills={setSkills} />}
@@ -376,14 +376,62 @@ function CertificatesTab({ certs, setCerts }: { certs: Certificate[]; setCerts: 
   const autoRef = useRef<HTMLInputElement>(null)
   const [analyzing, setAnalyzing] = useState(false)
   const [analyzeMsg, setAnalyzeMsg] = useState('')
-  const analyzeImage = async (f: File) => {
-    setAnalyzing(true); setAnalyzeMsg('L\'IA lit ton certificat…')
+  const analyzeFiles = async (files: File[]) => {
+    setAnalyzing(true)
+    let done = 0
+    const problems: string[] = []
+    for (const f of files) {
+      setAnalyzeMsg(`L\'IA lit ${done + 1}/${files.length} : ${f.name}…`)
+      try {
+        const fd = new FormData(); fd.append('file', f)
+        const res = await fetch('/api/certificates/analyze', { method: 'POST', body: fd })
+        const data = await res.json()
+        if (data.success && !data.warning) done++
+        else if (data.success) problems.push(`${f.name} : ${data.warning}`)
+        else problems.push(`${f.name} : ${data.error ?? 'échec'}`)
+      } catch { problems.push(`${f.name} : erreur réseau`) }
+      // Rythme doux pour respecter les limites des modèles gratuits.
+      if (done + problems.length < files.length) {
+        await new Promise((r) => setTimeout(r, 1500))
+      }
+    }
+    setAnalyzing(false)
+    setAnalyzeMsg(
+      `✓ ${done}/${files.length} certificat(s) rempli(s) par l\'IA` +
+      (problems.length ? ` — À vérifier : ${problems.join(' · ')}` : ''))
+    setTimeout(() => window.location.reload(), 2500)
+  }
+  const reanalyzeAll = async () => {
+    const incomplete = certs.filter((c) => c.title === 'Certificat à compléter' && c.file_path)
+    if (!incomplete.length) { setAnalyzeMsg('Aucun certificat incomplet'); return }
+    setAnalyzing(true)
+    let done = 0
+    for (const c of incomplete) {
+      setAnalyzeMsg(`Relance IA ${done + 1}/${incomplete.length}…`)
+      try {
+        const res = await fetch('/api/certificates/reanalyze', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: c.id }),
+        })
+        const data = await res.json()
+        if (data.success) done++
+      } catch {}
+      await new Promise((r) => setTimeout(r, 1500))
+    }
+    setAnalyzing(false)
+    setAnalyzeMsg(`✓ ${done}/${incomplete.length} certificat(s) complété(s)`)
+    setTimeout(() => window.location.reload(), 2000)
+  }
+  const reanalyze = async (id: string) => {
+    setAnalyzing(true); setAnalyzeMsg('L\'IA relit le document…')
     try {
-      const fd = new FormData(); fd.append('file', f)
-      const res = await fetch('/api/certificates/analyze', { method: 'POST', body: fd })
+      const res = await fetch('/api/certificates/reanalyze', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      })
       const data = await res.json()
       if (data.success) {
-        setAnalyzeMsg(`✓ Ajouté : ${data.certificate.title} (${data.certificate.issuer})`)
+        setAnalyzeMsg(`✓ Rempli : ${data.certificate.title} (${data.certificate.issuer})`)
         setTimeout(() => window.location.reload(), 1200)
       } else setAnalyzeMsg(`Erreur : ${data.error ?? 'échec'}`)
     } catch { setAnalyzeMsg('Erreur réseau') } finally { setAnalyzing(false) }
@@ -443,10 +491,13 @@ function CertificatesTab({ certs, setCerts }: { certs: Certificate[]; setCerts: 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <h2 style={{ fontWeight: 700, fontSize: '1.4rem', color: 'var(--text)', letterSpacing: '-0.02em' }}>Certifications & Diplômes</h2>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <input ref={autoRef} type="file" accept="image/*,.pdf" style={{ display: 'none' }}
-            onChange={(e) => { const f = e.target.files?.[0]; if (f) analyzeImage(f); e.target.value = '' }} />
+          <input ref={autoRef} type="file" accept="image/*,.pdf" multiple style={{ display: 'none' }}
+            onChange={(e) => { const fs = Array.from(e.target.files ?? []); if (fs.length) analyzeFiles(fs); e.target.value = '' }} />
           <button onClick={() => autoRef.current?.click()} disabled={analyzing} className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem' }}>
-            <Sparkles size={15} /> {analyzing ? 'Lecture IA…' : 'Uploader image/PDF, l\'IA remplit tout'}
+            <Sparkles size={15} /> {analyzing ? 'Lecture IA…' : 'Uploader images/PDF (plusieurs possibles), l\'IA remplit tout'}
+          </button>
+          <button onClick={reanalyzeAll} disabled={analyzing} className="btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem' }}>
+            <Sparkles size={15} /> Compléter les incomplets (IA)
           </button>
           <button onClick={() => setForm({ title: '', issuer: '', issue_date: '' })} className="btn-ghost" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem' }}>
             <Plus size={15} /> Manuel
@@ -472,6 +523,9 @@ function CertificatesTab({ certs, setCerts }: { certs: Certificate[]; setCerts: 
               {c.ai_reasoning && <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginTop: '0.3rem', fontStyle: 'italic' }}>IA: {c.ai_reasoning}</p>}
             </div>
             <div style={{ display: 'flex', gap: '0.4rem' }}>
+              {c.file_path && (
+                <button onClick={() => reanalyze(c.id)} disabled={analyzing} title="Relancer l'analyse IA" className="btn-ghost" style={{ padding: '0.4rem', borderRadius: '8px' }}><Sparkles size={14} /></button>
+              )}
               <button onClick={() => { setForm({ ...c }); setFile(null) }} className="btn-ghost" style={{ padding: '0.4rem', borderRadius: '8px' }}><Pencil size={14} /></button>
               <button onClick={() => del(c.id, c.file_path)} style={{ padding: '0.4rem', borderRadius: '8px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', cursor: 'pointer', color: '#ef4444' }}><Trash2 size={14} /></button>
             </div>
@@ -635,10 +689,11 @@ function ProfileTab({ profile, setProfile }: { profile: Profile | null; setProfi
     if (avatarFile) {
       const fd = new FormData()
       fd.append('file', avatarFile)
-      fd.append('certId', 'avatar')
+      fd.append('bucket', 'avatars')
       const res = await fetch('/api/upload', { method: 'POST', body: fd })
       const data = await res.json()
-      if (data.path) avatarUrl = data.path
+      if (data.url) avatarUrl = data.url
+      else if (data.path) avatarUrl = data.path
     }
     await supabase.from('profile').update({ ...form, avatar_url: avatarUrl, updated_at: new Date().toISOString() }).eq('id', profile?.id)
     setSaved(true)

@@ -45,7 +45,7 @@ export default function Certificates({ certificates }: { certificates: Certifica
         </div>
 
         {/* Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.25rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: '1.25rem' }}>
           {visible.map((cert, i) => (
             <CertCard key={cert.id} cert={cert} top={i === 0 && !showAll} onView={() => openViewer(cert)} />
           ))}
@@ -97,6 +97,12 @@ export default function Certificates({ certificates }: { certificates: Certifica
                 <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: 'var(--text-muted)', fontSize: '0.75rem', background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: '999px', padding: '0.25rem 0.6rem' }}>
                   <Shield size={12} /> Lecture seule
                 </span>
+                {viewUrl && (
+                  <a href={viewUrl} target="_blank" rel="noreferrer" title="Ouvrir en plein écran"
+                    style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
+                    <ExternalLink size={15} />
+                  </a>
+                )}
                 <button
                   onClick={() => { setViewing(null); setViewUrl(null) }}
                   style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text-muted)' }}
@@ -131,7 +137,6 @@ export default function Certificates({ certificates }: { certificates: Certifica
                   src={`${viewUrl}#toolbar=0&navpanes=0&scrollbar=1`}
                   style={{ width: '100%', height: '70vh', border: 'none' }}
                   title={viewing.title}
-                  sandbox="allow-same-origin allow-scripts"
                 />
               )}
               {!loading && !viewUrl && (

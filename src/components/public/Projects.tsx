@@ -31,7 +31,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))',
           gap: '1.25rem',
         }}
       >
@@ -63,7 +63,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
 function ProjectCard({ project, featured }: { project: Project; featured?: boolean }) {
   return (
     <div
-      className="card"
+      className={featured ? 'card featured-card' : 'card'}
       style={{
         padding: '1.5rem',
         display: 'flex',

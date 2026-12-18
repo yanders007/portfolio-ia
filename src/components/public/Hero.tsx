@@ -33,7 +33,7 @@ export default function Hero({ profile }: Props) {
   return (
     <section
       id="hero"
-      className="hero-bg"
+      className="hero-bg hero-section"
       style={{
         minHeight: '100vh',
         display: 'flex',
@@ -44,7 +44,9 @@ export default function Hero({ profile }: Props) {
         margin: '0 auto',
       }}
     >
-      <div style={{ width: '100%' }}>
+      <div className="blob blob-1" aria-hidden="true" />
+      <div className="blob blob-2" aria-hidden="true" />
+      <div style={{ width: '100%', position: 'relative', zIndex: 1 }}>
         {/* Avatar + badge */}
         <div className="animate-fade-up" style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
           {profile?.avatar_url ? (

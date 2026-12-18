@@ -14,11 +14,30 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     const supabase = createClient()
-    // Le lien e-mail contient la session de récupération dans l'URL :
-    // le client navigateur la détecte et ouvre une session temporaire.
-    supabase.auth.getSession().then(({ data }) => {
+    // Le lien e-mail peut arriver sous deux formes selon la config Supabase :
+    // 1) ?code=... (PKCE) → échange explicite contre une session
+    // 2) #access_token=...&refresh_token=... (implicite) → setSession manuel
+    const init = async () => {
+      const url = new URL(window.location.href)
+      const code = url.searchParams.get('code')
+      if (code) {
+        const { error } = await supabase.auth.exchangeCodeForSession(code)
+        if (!error) { setReady(true); return }
+      }
+      const hash = new URLSearchParams(window.location.hash.slice(1))
+      const access = hash.get('access_token')
+      const refresh = hash.get('refresh_token')
+      if (access && refresh) {
+        const { error } = await supabase.auth.setSession({
+          access_token: access, refresh_token: refresh,
+        })
+        if (!error) { setReady(true); return }
+      }
+      const { data } = await supabase.auth.getSession()
       if (data.session) setReady(true)
-    })
+      else setError('Lien expiré ou déjà utilisé — demande un nouvel e-mail')
+    }
+    init()
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY' || session) setReady(true)
     })
@@ -55,8 +74,7 @@ export default function ResetPasswordPage() {
         <div className="card" style={{ padding: '2rem' }}>
           {!ready ? (
             <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', lineHeight: 1.7 }}>
-              Lien en cours de vérification… Si rien ne se passe, le lien a expiré :
-              demande un nouvel e-mail de réinitialisation.
+              {error || 'Lien en cours de vérification…'}
             </p>
           ) : (
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>

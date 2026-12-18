@@ -68,7 +68,7 @@ export default function Navbar({ name }: { name: string }) {
         </button>
 
         {/* Links */}
-        <div style={{ display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
+        <div className="nav-links" style={{ display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
           {['projets', 'compétences', 'certifications', 'contact'].map((s) => (
             <button
               key={s}

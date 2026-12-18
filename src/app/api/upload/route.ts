@@ -44,13 +44,20 @@ export async function POST(req: NextRequest) {
   // (nom, extension, certId) n'entre dans le chemin de stockage,
   // et upsert est désactivé pour ne jamais écraser un fichier existant.
   const path = `${randomUUID()}.${sniffed.ext}`
+  // Photo de profil : bucket public dédié, URL directe affichable.
+  // Tout le reste (certificats) : bucket privé, URL signée temporaire.
+  const bucket = formData.get('bucket') === 'avatars' && sniffed.fileType === 'image'
+    ? 'avatars' : 'certificates'
 
   const admin = createAdminSupabase()
   const { error: upErr } = await admin.storage
-    .from('certificates')
+    .from(bucket)
     .upload(path, buffer, { upsert: false, contentType: sniffed.mime })
 
   if (upErr) return NextResponse.json({ error: "Échec de l'upload" }, { status: 500 })
 
-  return NextResponse.json({ path, fileType: sniffed.fileType })
+  const url = bucket === 'avatars'
+    ? admin.storage.from('avatars').getPublicUrl(path).data.publicUrl
+    : undefined
+  return NextResponse.json({ path, fileType: sniffed.fileType, url })
 }

@@ -21,7 +21,11 @@ export default async function PortfolioPage() {
     supabase.from('profile').select('*').single(),
     supabase.from('projects').select('*').order('relevance_score', { ascending: false }),
     supabase.from('skills').select('*').order('relevance_score', { ascending: false }),
-    supabase.from('certificates').select('*').order('relevance_score', { ascending: false }),
+    // Les certificats incomplets (analyse IA échouée) restent invisibles
+    // du public tant qu'ils ne sont pas remplis.
+    supabase.from('certificates').select('*')
+      .neq('title', 'Certificat à compléter')
+      .order('relevance_score', { ascending: false }),
   ])
 
   return (
@@ -29,7 +33,7 @@ export default async function PortfolioPage() {
       <Navbar name={profile?.name ?? 'Portfolio'} />
       <Hero profile={profile} />
       <Projects projects={projects ?? []} />
-      <Skills skills={skills ?? []} />
+      <Skills skills={skills ?? []} profile={profile} />
       <Certificates certificates={certificates ?? []} />
       <Contact profile={profile} />
       <Footer name={profile?.name ?? 'Dev'} />

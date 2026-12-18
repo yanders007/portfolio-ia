@@ -6,6 +6,8 @@ export interface Profile {
   github_url: string | null
   linkedin_url: string | null
   twitter_url: string | null
+  gpa: number | null
+  gpa_reasoning: string | null
   updated_at: string
 }
 
