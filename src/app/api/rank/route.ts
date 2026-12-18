@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import Anthropic from '@anthropic-ai/sdk'
 import { getAdminUser } from '@/lib/admin'
 import { createAdminSupabase } from '@/lib/supabase-server'
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
-// Limite de fréquence : chaque appel consomme la clé Anthropic.
+// Limite de fréquence : chaque appel consomme la clé OpenRouter.
 let lastRankAt = 0
 const RANK_MIN_INTERVAL_MS = 60_000
 
@@ -58,13 +56,31 @@ ${JSON.stringify(skills, null, 2)}
 CERTIFICATIONS/DIPLÔMES:
 ${JSON.stringify(certs, null, 2)}`
 
-  const message = await client.messages.create({
-    model: 'claude-sonnet-4-6',
-    max_tokens: 2000,
-    messages: [{ role: 'user', content: prompt }],
+  // OpenRouter (compatible OpenAI) : clé sur openrouter.ai/keys.
+  // Modèle configurable via OPENROUTER_MODEL (défaut : modèle économique fiable).
+  if (!process.env.OPENROUTER_API_KEY) {
+    return NextResponse.json(
+      { error: 'Clé OpenRouter non configurée (OPENROUTER_API_KEY)' },
+      { status: 503 }
+    )
+  }
+  const aiRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini',
+      max_tokens: 2000,
+      messages: [{ role: 'user', content: prompt }],
+    }),
   })
-
-  const text = message.content[0].type === 'text' ? message.content[0].text : ''
+  if (!aiRes.ok) {
+    return NextResponse.json({ error: 'Service IA indisponible' }, { status: 502 })
+  }
+  const aiData = await aiRes.json()
+  const text: string = aiData.choices?.[0]?.message?.content ?? ''
   let parsed: { projects: any[]; skills: any[]; certificates: any[] }
 
   try {
