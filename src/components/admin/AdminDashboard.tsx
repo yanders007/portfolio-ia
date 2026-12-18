@@ -1,15 +1,15 @@
 'use client'
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  LayoutDashboard, FolderKanban, Cpu, Award, LogOut,
+  LayoutDashboard, FolderKanban, Cpu, Award, LogOut, KeyRound, RefreshCw,
   Plus, Trash2, Pencil, Sparkles, Save, X, Upload, ExternalLink, Check
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase-client'
 import type { Profile, Project, Skill, Certificate } from '@/lib/types'
 
 // ─── Types locaux pour les formulaires ──────────────────────────────
-type Tab = 'overview' | 'projects' | 'skills' | 'certificates' | 'profile'
+type Tab = 'overview' | 'projects' | 'skills' | 'certificates' | 'tokens' | 'profile'
 
 interface Props {
   profile: Profile | null
@@ -61,6 +61,7 @@ export default function AdminDashboard({ profile: initProfile, projects: initPro
     { id: 'projects',      icon: FolderKanban,    label: 'Projets' },
     { id: 'skills',        icon: Cpu,             label: 'Compétences' },
     { id: 'certificates',  icon: Award,           label: 'Certifications' },
+    { id: 'tokens',        icon: KeyRound,        label: 'Tokens IA' },
     { id: 'profile',       icon: LayoutDashboard, label: 'Profil' },
   ] as const
 
@@ -123,6 +124,7 @@ export default function AdminDashboard({ profile: initProfile, projects: initPro
         {tab === 'projects'     && <ProjectsTab projects={projects} setProjects={setProjects} />}
         {tab === 'skills'       && <SkillsTab skills={skills} setSkills={setSkills} />}
         {tab === 'certificates' && <CertificatesTab certs={certs} setCerts={setCerts} />}
+        {tab === 'tokens'       && <TokensTab />}
         {tab === 'profile'      && <ProfileTab profile={profile} setProfile={setProfile} />}
       </main>
     </div>
@@ -160,6 +162,19 @@ function Overview({ projects, skills, certs }: { projects: Project[]; skills: Sk
 
 // ─── Onglet Projets ───────────────────────────────────────────────────
 function ProjectsTab({ projects, setProjects }: { projects: Project[]; setProjects: (p: Project[]) => void }) {
+  const [syncing, setSyncing] = useState(false)
+  const [syncMsg, setSyncMsg] = useState('')
+  const syncGithub = async () => {
+    setSyncing(true); setSyncMsg('L\'IA lit ton GitHub et tes README…')
+    try {
+      const res = await fetch('/api/sync-github', { method: 'POST' })
+      const data = await res.json()
+      setSyncMsg(data.success
+        ? `✓ ${data.synced} projets synchronisés depuis GitHub (modèle ${data.model})`
+        : `Erreur : ${data.error ?? 'échec'}`)
+      if (data.success) setTimeout(() => window.location.reload(), 1200)
+    } catch { setSyncMsg('Erreur réseau') } finally { setSyncing(false) }
+  }
   const supabase = createClient()
   const router = useRouter()
   const [form, setForm] = useState<Partial<Project> | null>(null)
@@ -202,12 +217,16 @@ function ProjectsTab({ projects, setProjects }: { projects: Project[]; setProjec
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <h2 style={{ fontWeight: 700, fontSize: '1.4rem', color: 'var(--text)', letterSpacing: '-0.02em' }}>Projets</h2>
+        <button onClick={syncGithub} disabled={syncing} className="btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem' }}>
+          <RefreshCw size={15} /> {syncing ? 'Synchronisation…' : 'Synchroniser depuis GitHub (IA)'}
+        </button>
         <button onClick={openNew} className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem' }}>
           <Plus size={15} /> Nouveau projet
         </button>
       </div>
 
       {/* Liste */}
+      {syncMsg && <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '1rem' }}>{syncMsg}</p>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
         {projects.map((p) => (
           <div key={p.id} className="card" style={{ padding: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -354,6 +373,21 @@ function CertificatesTab({ certs, setCerts }: { certs: Certificate[]; setCerts: 
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const autoRef = useRef<HTMLInputElement>(null)
+  const [analyzing, setAnalyzing] = useState(false)
+  const [analyzeMsg, setAnalyzeMsg] = useState('')
+  const analyzeImage = async (f: File) => {
+    setAnalyzing(true); setAnalyzeMsg('L\'IA lit ton certificat…')
+    try {
+      const fd = new FormData(); fd.append('file', f)
+      const res = await fetch('/api/certificates/analyze', { method: 'POST', body: fd })
+      const data = await res.json()
+      if (data.success) {
+        setAnalyzeMsg(`✓ Ajouté : ${data.certificate.title} (${data.certificate.issuer})`)
+        setTimeout(() => window.location.reload(), 1200)
+      } else setAnalyzeMsg(`Erreur : ${data.error ?? 'échec'}`)
+    } catch { setAnalyzeMsg('Erreur réseau') } finally { setAnalyzing(false) }
+  }
 
   const save = async () => {
     if (!form?.title || !form?.issuer) return
@@ -408,11 +442,19 @@ function CertificatesTab({ certs, setCerts }: { certs: Certificate[]; setCerts: 
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <h2 style={{ fontWeight: 700, fontSize: '1.4rem', color: 'var(--text)', letterSpacing: '-0.02em' }}>Certifications & Diplômes</h2>
-        <button onClick={() => setForm({ title: '', issuer: '', issue_date: '' })} className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem' }}>
-          <Plus size={15} /> Ajouter
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <input ref={autoRef} type="file" accept="image/*" style={{ display: 'none' }}
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) analyzeImage(f); e.target.value = '' }} />
+          <button onClick={() => autoRef.current?.click()} disabled={analyzing} className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem' }}>
+            <Sparkles size={15} /> {analyzing ? 'Lecture IA…' : 'Uploader l\'image, l\'IA remplit tout'}
+          </button>
+          <button onClick={() => setForm({ title: '', issuer: '', issue_date: '' })} className="btn-ghost" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem' }}>
+            <Plus size={15} /> Manuel
+          </button>
+        </div>
       </div>
 
+      {analyzeMsg && <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '1rem' }}>{analyzeMsg}</p>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
         {certs.map((c) => (
           <div key={c.id} className="card" style={{ padding: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -477,6 +519,103 @@ function CertificatesTab({ certs, setCerts }: { certs: Certificate[]; setCerts: 
           </div>
         </FormModal>
       )}
+    </div>
+  )
+}
+
+
+// ─── Onglet Tokens IA ─────────────────────────────────────────────────
+function TokensTab() {
+  const [tokens, setTokens] = useState<any[]>([])
+  const [envToken, setEnvToken] = useState(false)
+  const [label, setLabel] = useState('')
+  const [token, setToken] = useState('')
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const load = async () => {
+    const res = await fetch('/api/tokens')
+    const data = await res.json()
+    setTokens(data.tokens ?? [])
+    setEnvToken(Boolean(data.envToken))
+  }
+  useEffect(() => { load() }, [])
+
+  const add = async () => {
+    if (!token.trim()) return
+    setBusy(true); setMsg('Test du token…')
+    try {
+      const res = await fetch('/api/tokens', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label, token }),
+      })
+      const data = await res.json()
+      if (data.success) {
+        setMsg(data.test.ok ? `✓ Token ajouté et valide — ${data.test.detail}` : `Token ajouté mais : ${data.test.detail}`)
+        setLabel(''); setToken(''); load()
+      } else setMsg(`Erreur : ${data.error ?? 'échec'}`)
+    } catch { setMsg('Erreur réseau') } finally { setBusy(false) }
+  }
+
+  const del = async (id: string) => {
+    if (!confirm('Supprimer ce token ?')) return
+    await fetch('/api/tokens', {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    })
+    load()
+  }
+
+  const statusBadge = (st: string) => {
+    const map: Record<string, [string, string]> = {
+      ok: ['✓ Fonctionne', '#16a34a'],
+      exhausted: ['Épuisé', '#dc2626'],
+      invalid: ['Invalide', '#dc2626'],
+      error: ['Erreur', '#d97706'],
+      unknown: ['Non testé', '#64748b'],
+    }
+    const [txt, color] = map[st] ?? map.unknown
+    return <span style={{ fontSize: '0.72rem', fontWeight: 600, color, border: `1px solid ${color}55`, borderRadius: '999px', padding: '0.1rem 0.55rem' }}>{txt}</span>
+  }
+
+  return (
+    <div>
+      <h2 style={{ fontWeight: 700, fontSize: '1.4rem', color: 'var(--text)', letterSpacing: '-0.02em', marginBottom: '0.5rem' }}>Tokens IA (OpenRouter)</h2>
+      <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '1.5rem', maxWidth: '640px' }}>
+        Ajoute un ou plusieurs tokens OpenRouter. Chacun est testé à l'ajout.
+        Si un token s'épuise, le système bascule automatiquement sur le suivant,
+        et les modèles gratuits disponibles sont retrouvés en direct à chaque appel.
+        Crée tes clés sur <strong>openrouter.ai/keys</strong>.
+      </p>
+
+      <div className="card" style={{ padding: '1.5rem', marginBottom: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <input className="input" placeholder="Nom (ex : compte principal, secours 1…)" value={label} onChange={(e) => setLabel(e.target.value)} />
+        <input className="input" placeholder="Colle ton token OpenRouter (sk-or-…)" value={token} onChange={(e) => setToken(e.target.value)} type="password" />
+        <button onClick={add} disabled={busy || !token.trim()} className="btn-primary" style={{ alignSelf: 'flex-start' }}>
+          {busy ? 'Test en cours…' : 'Ajouter et tester'}
+        </button>
+        {msg && <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{msg}</p>}
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        {tokens.map((t) => (
+          <div key={t.id} className="card" style={{ padding: '1rem 1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                <p style={{ fontWeight: 600, color: 'var(--text)' }}>{t.label}</p>
+                {statusBadge(t.status)}
+              </div>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontFamily: 'monospace' }}>{t.token}</p>
+              {t.last_error && <p style={{ color: '#dc2626', fontSize: '0.75rem' }}>{t.last_error}</p>}
+            </div>
+            <button onClick={() => del(t.id)} style={{ padding: '0.4rem', borderRadius: '8px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', cursor: 'pointer', color: '#ef4444' }}><Trash2 size={14} /></button>
+          </div>
+        ))}
+        {envToken && <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>+ 1 token de secours via la variable Vercel OPENROUTER_API_KEY</p>}
+        {tokens.length === 0 && !envToken && (
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Aucun token pour l'instant — l'IA ne peut pas encore travailler.</p>
+        )}
+      </div>
     </div>
   )
 }

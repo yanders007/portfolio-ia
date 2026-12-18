@@ -167,7 +167,6 @@ function CertCard({ cert, top, onView }: { cert: Certificate; top: boolean; onVi
         <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'linear-gradient(135deg, var(--accent), #a78bfa)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Award size={20} color="white" />
         </div>
-        {top && <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--accent)', background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.3)', borderRadius: '999px', padding: '0.2rem 0.6rem' }}>⭐ Top</span>}
       </div>
 
       <div>

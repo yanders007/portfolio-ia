@@ -76,22 +76,13 @@ function ProjectCard({ project, featured }: { project: Project; featured?: boole
         }),
       }}
     >
-      {/* Score badge IA */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <span
-          style={{
-            fontSize: '0.75rem',
-            fontWeight: 600,
-            color: featured ? 'var(--accent)' : 'var(--text-muted)',
-            background: featured ? 'rgba(99,102,241,0.1)' : 'var(--bg-secondary)',
-            border: featured ? '1px solid rgba(99,102,241,0.3)' : '1px solid var(--border)',
-            borderRadius: '999px',
-            padding: '0.2rem 0.6rem',
-          }}
-        >
-          {featured ? '⭐ Projet phare' : `Score IA : ${Math.round(project.relevance_score)}`}
-        </span>
-      </div>
+      {featured && (
+        <div>
+          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--accent)', background: 'rgba(37,99,235,0.08)', border: '1px solid rgba(37,99,235,0.25)', borderRadius: '999px', padding: '0.2rem 0.6rem' }}>
+            ⭐ Projet phare
+          </span>
+        </div>
+      )}
 
       {/* Titre */}
       <h3 style={{ color: 'var(--text)', fontWeight: 700, fontSize: '1.1rem', letterSpacing: '-0.02em' }}>
