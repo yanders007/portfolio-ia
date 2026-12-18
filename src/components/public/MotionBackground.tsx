@@ -41,18 +41,18 @@ export default function MotionBackground() {
       canvas.width = w * DPR; canvas.height = h * DPR
       canvas.style.width = w + 'px'; canvas.style.height = h + 'px'
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
-      const count = w < 720 ? 38 : 70
+      const count = w < 720 ? 42 : 95
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * w, y: Math.random() * h,
         vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
-        r: 1 + Math.random() * 1.8, gold: Math.random() < 0.22,
+        r: 1.3 + Math.random() * 2.2, gold: Math.random() < 0.22,
       }))
     }
     resize()
     window.addEventListener('resize', resize)
 
     const dark = () => document.documentElement.classList.contains('dark')
-    const LINK = 130
+    const LINK = 150
 
     // ── Souris / tactile : éclairs vers les particules proches ──
     const pointer = { x: -9999, y: -9999, active: false }
@@ -133,7 +133,7 @@ export default function MotionBackground() {
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
         ctx.fillStyle = p.gold
           ? 'rgba(212,175,55,0.75)'
-          : isDark ? 'rgba(125,211,252,0.65)' : 'rgba(37,99,235,0.5)'
+          : isDark ? 'rgba(125,211,252,0.9)' : 'rgba(37,99,235,0.65)'
         ctx.fill()
       }
       for (let i = 0; i < particles.length; i++) {
@@ -142,7 +142,7 @@ export default function MotionBackground() {
           const dx = a.x - b.x, dy = a.y - b.y
           const d2 = dx * dx + dy * dy
           if (d2 < LINK * LINK) {
-            const alpha = (1 - Math.sqrt(d2) / LINK) * (isDark ? 0.28 : 0.2)
+            const alpha = (1 - Math.sqrt(d2) / LINK) * (isDark ? 0.45 : 0.3)
             ctx.beginPath()
             ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y)
             ctx.strokeStyle = a.gold || b.gold

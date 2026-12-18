@@ -2,8 +2,24 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://portfolio-ia-mu.vercel.app'),
   title: 'Anderson Yabi — Portfolio',
   description: 'Portfolio développeur — Software Engineering · Cybersécurité · IA',
+  openGraph: {
+    title: 'Anderson Yabi — Portfolio',
+    description: 'Software Engineering · Cybersécurité · IA Engineering',
+    url: 'https://portfolio-ia-mu.vercel.app',
+    siteName: 'Anderson Yabi',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Anderson Yabi — Portfolio' }],
+    locale: 'fr_FR',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Anderson Yabi — Portfolio',
+    description: 'Software Engineering · Cybersécurité · IA Engineering',
+    images: ['/og.png'],
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

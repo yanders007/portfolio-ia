@@ -40,13 +40,11 @@ export default function Hero({ profile }: Props) {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '6rem 1.5rem 4rem',
-        maxWidth: '900px',
-        margin: '0 auto',
       }}
     >
       <div className="blob blob-1" aria-hidden="true" />
       <div className="blob blob-2" aria-hidden="true" />
-      <div style={{ width: '100%', position: 'relative', zIndex: 1 }}>
+      <div style={{ width: '100%', maxWidth: '900px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
         {/* Avatar + badge */}
         <div className="animate-fade-up" style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
           {profile?.avatar_url ? (
@@ -101,17 +99,15 @@ export default function Hero({ profile }: Props) {
           style={{ color: 'var(--text)', marginBottom: '0.75rem' }}
         >
           Bonjour, je suis<br />
-          <span
-            style={{
-              background: 'linear-gradient(135deg, var(--accent), #38bdf8)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-            }}
-          >
+          <span>
             {name.split('').map((ch, i) => (
               <span key={i} className="hero-letter" data-i={i}
-                style={{ display: 'inline-block', willChange: 'transform, opacity' }}>
+                style={{
+                  display: 'inline-block', willChange: 'transform, opacity',
+                  background: 'linear-gradient(135deg, var(--accent), #38bdf8)',
+                  WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                }}>
                 {ch === ' ' ? '\u00A0' : ch}
               </span>
             ))}

@@ -321,3 +321,8 @@ section { background: transparent !important; }
 @media (prefers-reduced-motion: reduce) {
   .player-card > div > div:first-child::after { animation: none; }
 }
+
+@media (min-width: 1024px) {
+  .blob-1 { opacity: 0.55; }
+  .blob-2 { opacity: 0.5; }
+}
