@@ -327,8 +327,47 @@ section { background: transparent !important; }
   .blob-2 { opacity: 0.5; }
 }
 
-/* Menu hamburger mobile : remplace les liens serrés */
-@media (max-width: 720px) {
+/* Menu hamburger : remplace les liens serrés (mobile + tablette) */
+@media (max-width: 1024px) {
   .nav-links button:not(.hamburger-btn):not(.theme-btn) { display: none !important; }
   .hamburger-btn { display: flex !important; }
+}
+
+/* ── Passe UX premium (skill ui_ux_pro_max) ─────────────────────────
+   Un seul système : échelle typo fluide, cibles tactiles ≥44px,
+   espacements rythmés, aucun débordement, tous écrans. */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; text-rendering: optimizeLegibility; }
+img, video, svg { max-width: 100%; }
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+::selection { background: rgba(212,175,55,0.35); }
+
+.headline { font-size: clamp(2.6rem, 9vw, 5rem); line-height: 1.04; }
+.subheadline { font-size: clamp(1.15rem, 4.5vw, 1.6rem); line-height: 1.35; }
+.section-title { font-size: clamp(1.9rem, 6vw, 2.75rem); line-height: 1.12; }
+
+@media (max-width: 720px) {
+  /* Hero compact et plein : fini le grand vide vertical */
+  .hero-section {
+    min-height: auto !important;
+    padding: 5.5rem 1.25rem 3rem !important;
+    align-items: flex-start !important;
+  }
+  .headline { font-size: clamp(2.5rem, 11.5vw, 3.4rem); }
+  section { padding-top: 3.5rem !important; padding-bottom: 3.5rem !important; }
+  .card { padding: 1.25rem !important; border-radius: 18px; }
+  /* Cibles tactiles confortables */
+  .btn-primary, .btn-secondary, .btn-ghost {
+    min-height: 48px; padding: 0.8rem 1.4rem !important;
+    font-size: 0.95rem !important;
+  }
+  /* Carte joueur : hauteur fluide, pas de vide */
+  .player-card { height: auto !important; min-height: 600px; }
+}
+@media (max-width: 400px) {
+  .headline { font-size: 2.35rem; }
+  .player-card { min-height: 560px; }
+}
+@media (min-width: 1440px) {
+  .headline { font-size: 5.25rem; }
 }

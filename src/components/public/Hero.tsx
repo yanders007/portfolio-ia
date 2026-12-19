@@ -135,8 +135,8 @@ export default function Hero({ profile }: Props) {
           className="animate-fade-up delay-300"
           style={{
             color: 'var(--text-muted)',
-            fontSize: '1.05rem',
-            lineHeight: 1.8,
+            fontSize: 'clamp(1rem, 4vw, 1.08rem)',
+            lineHeight: 1.75,
             maxWidth: '620px',
             marginBottom: '2rem',
           }}
@@ -168,22 +168,22 @@ export default function Hero({ profile }: Props) {
         {/* Social links */}
         <div className="animate-fade-up delay-400" style={{ display: 'flex', gap: '0.75rem' }}>
           {profile?.github_url && (
-            <a href={profile.github_url} target="_blank" rel="noreferrer" title="GitHub" style={{ color: 'var(--text-muted)', display: 'flex', padding: '0.5rem', borderRadius: '50%', background: 'var(--bg-secondary)', border: '1px solid var(--border)', transition: 'all 0.2s' }}>
+            <a href={profile.github_url} target="_blank" rel="noreferrer" title="GitHub" style={{ color: 'var(--text-muted)', display: 'flex', padding: '0.75rem', borderRadius: '50%', minWidth: '44px', minHeight: '44px', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-secondary)', border: '1px solid var(--border)', transition: 'all 0.2s' }}>
               <Github size={18} />
             </a>
           )}
           {profile?.linkedin_url && (
-            <a href={profile.linkedin_url} target="_blank" rel="noreferrer" title="LinkedIn" style={{ color: 'var(--text-muted)', display: 'flex', padding: '0.5rem', borderRadius: '50%', background: 'var(--bg-secondary)', border: '1px solid var(--border)', transition: 'all 0.2s' }}>
+            <a href={profile.linkedin_url} target="_blank" rel="noreferrer" title="LinkedIn" style={{ color: 'var(--text-muted)', display: 'flex', padding: '0.75rem', borderRadius: '50%', minWidth: '44px', minHeight: '44px', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-secondary)', border: '1px solid var(--border)', transition: 'all 0.2s' }}>
               <Linkedin size={18} />
             </a>
           )}
           {profile?.twitter_url && (
-            <a href={profile.twitter_url} target="_blank" rel="noreferrer" title="Twitter" style={{ color: 'var(--text-muted)', display: 'flex', padding: '0.5rem', borderRadius: '50%', background: 'var(--bg-secondary)', border: '1px solid var(--border)', transition: 'all 0.2s' }}>
+            <a href={profile.twitter_url} target="_blank" rel="noreferrer" title="Twitter" style={{ color: 'var(--text-muted)', display: 'flex', padding: '0.75rem', borderRadius: '50%', minWidth: '44px', minHeight: '44px', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-secondary)', border: '1px solid var(--border)', transition: 'all 0.2s' }}>
               <Twitter size={18} />
             </a>
           )}
           {profile?.email && (
-            <a href={`mailto:${profile.email}`} title="Email" style={{ color: 'var(--text-muted)', display: 'flex', padding: '0.5rem', borderRadius: '50%', background: 'var(--bg-secondary)', border: '1px solid var(--border)', transition: 'all 0.2s' }}>
+            <a href={`mailto:${profile.email}`} title="Email" style={{ color: 'var(--text-muted)', display: 'flex', padding: '0.75rem', borderRadius: '50%', minWidth: '44px', minHeight: '44px', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-secondary)', border: '1px solid var(--border)', transition: 'all 0.2s' }}>
               <Mail size={18} />
             </a>
           )}
