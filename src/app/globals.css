@@ -326,3 +326,9 @@ section { background: transparent !important; }
   .blob-1 { opacity: 0.55; }
   .blob-2 { opacity: 0.5; }
 }
+
+/* Menu hamburger mobile : remplace les liens serrés */
+@media (max-width: 720px) {
+  .nav-links button:not(.hamburger-btn):not(.theme-btn) { display: none !important; }
+  .hamburger-btn { display: flex !important; }
+}

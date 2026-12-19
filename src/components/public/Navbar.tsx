@@ -1,14 +1,20 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { Moon, Sun } from 'lucide-react'
+import { Moon, Sun, Menu, X } from 'lucide-react'
 
 export default function Navbar({ name }: { name: string }) {
   const [scrolled, setScrolled] = useState(false)
   const [dark, setDark] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [progress, setProgress] = useState(0)
 
   useEffect(() => {
     setDark(document.documentElement.classList.contains('dark'))
-    const onScroll = () => setScrolled(window.scrollY > 40)
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40)
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0)
+    }
     window.addEventListener('scroll', onScroll)
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -20,8 +26,13 @@ export default function Navbar({ name }: { name: string }) {
   }
 
   const scrollTo = (id: string) => {
+    setOpen(false)
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   }
+  const links: [string, string][] = [
+    ['Projets', 'projets'], ['Compétences', 'skills'],
+    ['Certifications', 'certificates'], ['Contact', 'contact'],
+  ]
 
   return (
     <nav
@@ -40,6 +51,12 @@ export default function Navbar({ name }: { name: string }) {
         borderBottom: scrolled ? '1px solid var(--border)' : '1px solid transparent',
       }}
     >
+      <div style={{
+        position: 'absolute', top: 0, left: 0, height: '2px',
+        width: `${progress * 100}%`,
+        background: 'linear-gradient(90deg, var(--accent), #38bdf8, #d4af37)',
+        transition: 'width 0.1s linear', zIndex: 1,
+      }} />
       <div
         style={{
           maxWidth: '1100px',
@@ -99,6 +116,7 @@ export default function Navbar({ name }: { name: string }) {
 
           {/* Theme toggle */}
           <button
+            className="theme-btn"
             onClick={toggleTheme}
             title="Changer le thème"
             style={{
@@ -118,8 +136,44 @@ export default function Navbar({ name }: { name: string }) {
           >
             {dark ? <Sun size={15} /> : <Moon size={15} />}
           </button>
+          <button
+            className="hamburger-btn"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+            style={{
+              display: 'none', background: 'var(--bg-secondary)',
+              border: '1px solid var(--border)', borderRadius: '999px',
+              width: '36px', height: '36px', alignItems: 'center',
+              justifyContent: 'center', cursor: 'pointer',
+              color: 'var(--text)', marginLeft: '0.5rem',
+            }}
+          >
+            {open ? <X size={16} /> : <Menu size={16} />}
+          </button>
         </div>
       </div>
+      {open && (
+        <div className="mobile-menu" style={{
+          background: 'var(--bg)', borderBottom: '1px solid var(--border)',
+          padding: '0.75rem 1.5rem 1.25rem', display: 'flex',
+          flexDirection: 'column', gap: '0.25rem',
+        }}>
+          {links.map(([label, id], i) => (
+            <button key={id} onClick={() => scrollTo(id)} style={{
+              background: 'none', border: 'none', cursor: 'pointer',
+              textAlign: 'left', padding: '0.7rem 0.25rem',
+              fontSize: '1.05rem', fontWeight: 600, color: 'var(--text)',
+              borderBottom: i < links.length - 1 ? '1px solid var(--border)' : 'none',
+              display: 'flex', gap: '0.75rem', alignItems: 'baseline',
+            }}>
+              <span style={{ color: 'var(--accent)', fontSize: '0.75rem', fontWeight: 800 }}>
+                0{i + 1}
+              </span>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
     </nav>
   )
 }
