@@ -7,7 +7,6 @@ import Certificates from '@/components/public/Certificates'
 import Contact from '@/components/public/Contact'
 import Footer from '@/components/public/Footer'
 import MotionBackground from '@/components/public/MotionBackground'
-import ScrollGif from '@/components/public/ScrollGif'
 
 export const revalidate = 60 // Revalide toutes les 60s (ISR)
 
@@ -35,10 +34,9 @@ export default async function PortfolioPage() {
       <MotionBackground />
       <Navbar name={profile?.name ?? 'Portfolio'} />
       <Hero profile={profile} />
-      <ScrollGif />
       <Projects projects={projects ?? []} />
       <Skills skills={skills ?? []} profile={profile} />
-      <Certificates certificates={certificates ?? []} />
+      <Certificates certificates={(certificates ?? []).filter((c) => c.title !== 'Certificat à compléter').slice(0, 10)} />
       <Contact profile={profile} />
       <Footer name={profile?.name ?? 'Dev'} />
     </main>

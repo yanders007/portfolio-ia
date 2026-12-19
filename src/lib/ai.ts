@@ -103,7 +103,11 @@ export async function aiChat(
   let lastError = 'Service IA indisponible'
   for (const tok of tokens) {
     let tokenDead = false
-    for (const model of models) {
+    // Un seul appel par token : OpenRouter bascule lui-même entre les
+    // modèles gratuits (fallback natif `models`), endpoints triés par
+    // débit. La liste ne contient que du gratuit vérifié en direct,
+    // donc aucune bascule payante possible.
+    {
       try {
         const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method: 'POST',
@@ -112,7 +116,9 @@ export async function aiChat(
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model,
+            model: models[0],
+            models,
+            provider: { sort: 'throughput' },
             max_tokens: opts.maxTokens ?? 2000,
             messages,
           }),
@@ -122,25 +128,23 @@ export async function aiChat(
           const text: string = data.choices?.[0]?.message?.content ?? ''
           if (text) {
             await markToken(tok.id, 'ok')
-            return { text, model, tokenLabel: tok.label }
+            return { text, model: data.model ?? models[0], tokenLabel: tok.label }
           }
-          lastError = `Réponse vide (${model})`
-          continue
-        }
+          lastError = 'Réponse vide (tous modèles gratuits)'
+        } else {
         const body = await res.text().catch(() => '')
-        lastError = `HTTP ${res.status} (${model})`
+        lastError = `HTTP ${res.status} (tous modèles gratuits)`
         // 401/402/403 = token invalide ou sans crédit : inutile d'essayer
         // d'autres modèles avec, on passe au token suivant.
         if ([401, 402, 403].includes(res.status)) {
           await markToken(tok.id, res.status === 402 ? 'exhausted' : 'invalid',
             body.slice(0, 200))
           tokenDead = true
-          break
         }
-        // 404/429/5xx = modèle indisponible ou saturé : modèle suivant,
-        // avec une petite pause si c'est un rate limit.
+        // 429 = rate limit du compte : petite pause avant le token suivant.
         if (res.status === 429) {
           await new Promise((r) => setTimeout(r, 3000))
+        }
         }
       } catch {
         lastError = 'Erreur réseau OpenRouter'
