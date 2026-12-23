@@ -48,7 +48,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
             className="btn-ghost"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
           >
-            {showAll ? 'Réduire' : `Voir les ${projects.length - INITIAL_COUNT} autres projets`}
+            {showAll ? 'Réduire' : projects.length - INITIAL_COUNT === 1 ? "Voir l'autre projet" : `Voir les ${projects.length - INITIAL_COUNT} autres projets`}
             <ChevronDown
               size={16}
               style={{ transform: showAll ? 'rotate(180deg)' : 'none', transition: 'transform 0.3s' }}

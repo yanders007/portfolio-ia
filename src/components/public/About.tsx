@@ -6,8 +6,8 @@ const blocks = [
     icon: GraduationCap,
     title: 'Formation',
     lines: [
-      'Licence 3 — Informatique de gestion, ENEAM / Université d’Abomey-Calavi (UAC), Bénin',
-      'CS50’s Introduction to Artificial Intelligence with Python — Harvard (en ligne)',
+      'Licence 3 — Informatique de gestion, Université d’Abomey-Calavi (UAC), Bénin',
+      'CS50’s Introduction to Artificial Intelligence with Python — Harvard (terminé)',
       'Formations continues : machine learning, deep learning audio, développement Android',
     ],
   },
@@ -41,12 +41,12 @@ export default function About({ profile }: { profile: Profile | null }) {
         Anderson Yabi, Cotonou
       </h2>
       <p style={{ color: 'var(--text-muted)', lineHeight: 1.8, maxWidth: '760px', marginBottom: '1.5rem', fontSize: '1.02rem' }}>
-        Je suis étudiant en informatique de gestion à l’ENEAM (UAC) et je me spécialise en
+        Je suis étudiant en informatique de gestion à l’UAC et je me spécialise en
         ingénierie IA : entraîner des modèles utiles avec peu de données et peu de moyens,
         comme la reconnaissance vocale pour le fongbe. Je développe aussi des applications
         mobiles Android et je pratique la cybersécurité offensive en compétition.
-        Mon objectif : un master en intelligence artificielle, puis construire des produits
-        IA adaptés au contexte africain.
+        Je m'intéresse à toutes les technologies innovantes et à ce qu'elles peuvent
+        apporter concrètement, ici, en Afrique.
       </p>
       <a href="/cv-anderson-yabi.pdf" download className="btn-primary"
         style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.85rem 1.6rem', marginBottom: '3rem', textDecoration: 'none' }}>

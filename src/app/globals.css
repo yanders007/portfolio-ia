@@ -5,6 +5,7 @@
 /* ── Variables de thème Apple ── */
 :root {
   --bg:           #fdfdfd;
+  --bg-raw:       253, 253, 253;
   --bg-secondary: #f4f6fa;
   --bg-card:      #ffffff;
   --text:         #0f172a;
@@ -19,6 +20,7 @@
 
 .dark {
   --bg:           #000000;
+  --bg-raw:       0, 0, 0;
   --bg-secondary: #111111;
   --bg-card:      #1c1c1e;
   --text:         #f5f5f7;
@@ -421,4 +423,12 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 @media (max-width: 400px) {
   .player-card { height: 580px !important; min-height: 580px !important; }
+}
+
+/* Carte convenue : proportions mobile finales */
+@media (max-width: 1024px) {
+  .player-card { height: 600px !important; min-height: 600px !important; }
+  .player-photo { width: 104px !important; height: 104px !important; }
+  .player-gpa { font-size: 2.1rem !important; }
+  .player-card-back-cols { grid-template-columns: 1fr !important; font-size: 1rem; }
 }

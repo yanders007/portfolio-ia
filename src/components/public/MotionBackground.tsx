@@ -41,7 +41,7 @@ export default function MotionBackground() {
       canvas.width = w * DPR; canvas.height = h * DPR
       canvas.style.width = w + 'px'; canvas.style.height = h + 'px'
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
-      const count = window.innerWidth < 768 ? 18 : 36
+      const count = window.innerWidth < 768 ? 42 : 95
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * w, y: Math.random() * h,
         vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
@@ -210,7 +210,7 @@ export default function MotionBackground() {
     <canvas
       ref={ref}
       aria-hidden="true"
-      style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }}
+      style={{ position: 'fixed', inset: 0, zIndex: 3, pointerEvents: 'none' }}
     />
   )
 }

@@ -86,7 +86,7 @@ export default function Navbar({ name }: { name: string }) {
 
         {/* Links */}
         <div className="nav-links" style={{ display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
-          {['projets', 'compétences', 'certifications', 'contact'].map((s) => (
+          {links.map(([label, s]) => (
             <button
               key={s}
               onClick={() => scrollTo(s === 'compétences' ? 'skills' : s === 'certifications' ? 'certificates' : s)}
@@ -110,7 +110,7 @@ export default function Navbar({ name }: { name: string }) {
                 e.currentTarget.style.background = 'transparent'
               }}
             >
-              {s.charAt(0).toUpperCase() + s.slice(1)}
+              {label}
             </button>
           ))}
 

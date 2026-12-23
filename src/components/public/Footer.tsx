@@ -3,8 +3,8 @@ import { ArrowUp } from 'lucide-react'
 
 export default function Footer({ name }: { name: string }) {
   const links: [string, string][] = [
-    ['Projets', 'projets'], ['Compétences', 'skills'],
-    ['Certifications', 'certificates'], ['Contact', 'contact'],
+    ['À propos', 'apropos'], ['Projets', 'projets'], ['Compétences', 'skills'],
+    ['Formations', 'certificates'], ['Contact', 'contact'],
   ]
   return (
     <footer style={{ padding: '3rem 1.5rem 2.5rem', borderTop: '1px solid var(--border)' }}>
@@ -16,8 +16,7 @@ export default function Footer({ name }: { name: string }) {
         <div>
           <p style={{ fontWeight: 800, color: 'var(--text)', fontSize: '1.05rem' }}>{name}</p>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '0.3rem' }}>
-            Software Engineering · Cybersécurité · IA Engineering
-          </p>
+            Ingénieur IA · Cotonou, Bénin</p>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginTop: '0.8rem' }}>
             © {new Date().getFullYear()} {name} · Conçu avec passion · Tous droits réservés
           </p>

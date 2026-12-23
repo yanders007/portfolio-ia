@@ -37,7 +37,7 @@ export default async function PortfolioPage() {
       <Hero profile={profile} />
       <About profile={profile} />
       <Projects projects={projects ?? []} />
-      <Skills skills={skills ?? []} />
+      <Skills skills={skills ?? []} profile={profile} />
       <Certificates certificates={(certificates ?? []).filter((c) => c.title !== 'Certificat à compléter').slice(0, 4)} />
       <Contact profile={profile} />
       <Footer name={profile?.name ?? 'Dev'} />

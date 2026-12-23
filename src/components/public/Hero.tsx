@@ -93,6 +93,9 @@ export default function Hero({ profile }: Props) {
           </span>
         </div>
 
+        <p className="hero-job-title" style={{ color: 'var(--accent)', fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', fontSize: '0.95rem', marginBottom: '0.75rem' }}>
+          Ingénieur IA
+        </p>
         {/* Headline */}
         <h1
           className="animate-fade-up delay-100 headline"
@@ -141,7 +144,7 @@ export default function Hero({ profile }: Props) {
             marginBottom: '2rem',
           }}
         >
-          Étudiant en L3 Informatique de gestion (UAC/ENEAM) à Cotonou, je construis des systèmes d'<strong style={{ color: 'var(--text)', fontWeight: 600 }}>intelligence artificielle</strong> utiles en Afrique — reconnaissance vocale pour les langues locales, applications mobiles, et une pratique régulière de la <strong style={{ color: 'var(--text)', fontWeight: 600 }}>cybersécurité offensive</strong>.
+          Étudiant en L3 Informatique de gestion (UAC) à Cotonou, je construis des systèmes d'<strong style={{ color: 'var(--text)', fontWeight: 600 }}>intelligence artificielle</strong> utiles en Afrique — reconnaissance vocale pour les langues locales, applications mobiles, et une pratique régulière de la <strong style={{ color: 'var(--text)', fontWeight: 600 }}>cybersécurité offensive</strong>.
           Je conçois des solutions robustes, sécurisées et intelligentes — avec un souci constant pour la qualité du code et l'architecture.
         </p>
 
