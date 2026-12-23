@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase-server'
 import Navbar from '@/components/public/Navbar'
 import Hero from '@/components/public/Hero'
+import About from '@/components/public/About'
 import Projects from '@/components/public/Projects'
 import Skills from '@/components/public/Skills'
 import Certificates from '@/components/public/Certificates'
@@ -34,9 +35,10 @@ export default async function PortfolioPage() {
       <MotionBackground />
       <Navbar name={profile?.name ?? 'Portfolio'} />
       <Hero profile={profile} />
+      <About profile={profile} />
       <Projects projects={projects ?? []} />
-      <Skills skills={skills ?? []} profile={profile} />
-      <Certificates certificates={(certificates ?? []).filter((c) => c.title !== 'Certificat à compléter').slice(0, 10)} />
+      <Skills skills={skills ?? []} />
+      <Certificates certificates={(certificates ?? []).filter((c) => c.title !== 'Certificat à compléter').slice(0, 4)} />
       <Contact profile={profile} />
       <Footer name={profile?.name ?? 'Dev'} />
     </main>

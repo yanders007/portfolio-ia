@@ -37,10 +37,10 @@ export default function Certificates({ certificates }: { certificates: Certifica
         {/* Header */}
         <div style={{ marginBottom: '3rem' }}>
           <p style={{ color: 'var(--accent)', fontWeight: 600, fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.5rem' }}>
-            Certifications & Diplômes
+            Formations en ligne
           </p>
           <h2 className="section-title" style={{ color: 'var(--text)' }}>
-            Mes accréditations
+            Formations en ligne
           </h2>
         </div>
 

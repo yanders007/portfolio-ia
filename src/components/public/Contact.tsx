@@ -12,7 +12,7 @@ export default function Contact({ profile }: { profile: Profile | null }) {
     const data = new FormData(form)
     const email = profile?.email ?? ''
     const subject = encodeURIComponent(data.get('subject') as string ?? 'Contact depuis le portfolio')
-    const body = encodeURIComponent(`Nom: ${data.get('name')}\n\n${data.get('message')}`)
+    const body = encodeURIComponent(`Nom: ${data.get('name')}\nE-mail: ${data.get('email')}\n\n${data.get('message')}`)
     window.open(`mailto:${email}?subject=${subject}&body=${body}`)
     setSent(true)
     setTimeout(() => setSent(false), 3000)
@@ -28,7 +28,8 @@ export default function Contact({ profile }: { profile: Profile | null }) {
           Travaillons ensemble
         </h2>
         <p style={{ color: 'var(--text-muted)', marginBottom: '3rem', lineHeight: 1.7 }}>
-          Je suis ouvert à de nouvelles opportunités — un projet, un stage, ou juste une discussion technique. N'hésitez pas.
+          Je suis ouvert à de nouvelles opportunités — un projet, un stage, ou juste une discussion technique. N'hésitez pas. Vous pouvez aussi m'écrire directement à{' '}
+          {profile?.email && <a href={`mailto:${profile.email}`} style={{ color: 'var(--accent)', fontWeight: 600 }}>{profile.email}</a>}.
         </p>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'left' }}>
@@ -37,6 +38,12 @@ export default function Contact({ profile }: { profile: Profile | null }) {
               <label style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.82rem', fontWeight: 500, marginBottom: '0.4rem' }}>Nom</label>
               <input name="name" required className="input" placeholder="Votre nom" />
             </div>
+            <div>
+              <label style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.82rem', fontWeight: 500, marginBottom: '0.4rem' }}>Votre e-mail</label>
+              <input name="email" type="email" required className="input" placeholder="vous@exemple.com" />
+            </div>
+          </div>
+          <div>
             <div>
               <label style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.82rem', fontWeight: 500, marginBottom: '0.4rem' }}>Sujet</label>
               <input name="subject" className="input" placeholder="Sujet du message" />

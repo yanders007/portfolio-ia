@@ -141,9 +141,7 @@ export default function Hero({ profile }: Props) {
             marginBottom: '2rem',
           }}
         >
-          Développeur junior passionné par le <strong style={{ color: 'var(--text)', fontWeight: 600 }}>Software Engineering</strong>,
-          la <strong style={{ color: 'var(--text)', fontWeight: 600 }}>Cybersécurité</strong> et l'
-          <strong style={{ color: 'var(--text)', fontWeight: 600 }}>IA Engineering</strong>.
+          Étudiant en L3 Informatique de gestion (UAC/ENEAM) à Cotonou, je construis des systèmes d'<strong style={{ color: 'var(--text)', fontWeight: 600 }}>intelligence artificielle</strong> utiles en Afrique — reconnaissance vocale pour les langues locales, applications mobiles, et une pratique régulière de la <strong style={{ color: 'var(--text)', fontWeight: 600 }}>cybersécurité offensive</strong>.
           Je conçois des solutions robustes, sécurisées et intelligentes — avec un souci constant pour la qualité du code et l'architecture.
         </p>
 

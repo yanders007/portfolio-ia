@@ -76,6 +76,11 @@ function ProjectCard({ project, featured }: { project: Project; featured?: boole
         }),
       }}
     >
+      {project.image_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={project.image_url} alt={project.title}
+          style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', borderRadius: '14px', border: '1px solid var(--border)' }} />
+      )}
       {featured && (
         <div>
           <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--accent)', background: 'rgba(37,99,235,0.08)', border: '1px solid rgba(37,99,235,0.25)', borderRadius: '999px', padding: '0.2rem 0.6rem' }}>

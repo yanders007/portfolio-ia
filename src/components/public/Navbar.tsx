@@ -30,8 +30,8 @@ export default function Navbar({ name }: { name: string }) {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   }
   const links: [string, string][] = [
-    ['Projets', 'projets'], ['Compétences', 'skills'],
-    ['Certifications', 'certificates'], ['Contact', 'contact'],
+    ['À propos', 'apropos'], ['Projets', 'projets'], ['Compétences', 'skills'],
+    ['Formations', 'certificates'], ['Contact', 'contact'],
   ]
 
   return (
