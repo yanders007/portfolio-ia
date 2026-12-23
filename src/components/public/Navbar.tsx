@@ -62,7 +62,7 @@ export default function Navbar({ name }: { name: string }) {
           maxWidth: '1100px',
           margin: '0 auto',
           padding: '0 1.5rem',
-          height: '52px',
+          height: '72px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -72,8 +72,8 @@ export default function Navbar({ name }: { name: string }) {
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           style={{
-            fontWeight: 700,
-            fontSize: '1rem',
+            fontWeight: 800,
+            fontSize: '1.45rem',
             color: 'var(--text)',
             background: 'none',
             border: 'none',
@@ -123,8 +123,8 @@ export default function Navbar({ name }: { name: string }) {
               background: 'var(--bg-secondary)',
               border: '1px solid var(--border)',
               borderRadius: '999px',
-              width: '36px',
-              height: '36px',
+              width: '56px',
+              height: '56px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -134,7 +134,7 @@ export default function Navbar({ name }: { name: string }) {
               transition: 'all 0.2s ease',
             }}
           >
-            {dark ? <Sun size={15} /> : <Moon size={15} />}
+            {dark ? <Sun size={23} /> : <Moon size={23} />}
           </button>
           <button
             className="hamburger-btn"
@@ -143,12 +143,12 @@ export default function Navbar({ name }: { name: string }) {
             style={{
               display: 'none', background: 'var(--bg-secondary)',
               border: '1px solid var(--border)', borderRadius: '999px',
-              width: '36px', height: '36px', alignItems: 'center',
+              width: '56px', height: '56px', alignItems: 'center',
               justifyContent: 'center', cursor: 'pointer',
-              color: 'var(--text)', marginLeft: '0.5rem',
+              color: 'var(--text)', marginLeft: '0.35rem',
             }}
           >
-            {open ? <X size={16} /> : <Menu size={16} />}
+            {open ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
       </div>

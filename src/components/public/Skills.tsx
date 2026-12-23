@@ -122,7 +122,7 @@ export default function Skills({ skills, profile }: { skills: Skill[]; profile: 
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '0.7rem' }}>
                   {profile?.avatar_url ? (
                     <img src={profile.avatar_url} alt={name}
-                      style={{ width: '150px', height: '150px', borderRadius: '22px', objectFit: 'cover', border: '3px solid #d4af37' }} />
+                      className="player-photo" style={{ width: '150px', height: '150px', borderRadius: '22px', objectFit: 'cover', border: '3px solid #d4af37' }} />
                   ) : (
                     <div style={{ width: '150px', height: '150px', borderRadius: '22px', background: 'rgba(255,255,255,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '3.5rem', fontWeight: 800 }}>
                       {name.charAt(0)}
@@ -134,7 +134,7 @@ export default function Skills({ skills, profile }: { skills: Skill[]; profile: 
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
                     <div>
-                      <div style={{ fontSize: '2.6rem', fontWeight: 800, lineHeight: 1 }}>{gpa.toFixed(1)}</div>
+                      <div className="player-gpa" style={{ fontSize: '2.6rem', fontWeight: 800, lineHeight: 1 }}>{gpa.toFixed(1)}</div>
                       <div style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.14em', color: '#d4af37' }}>GPA / 4.0</div>
                     </div>
                     <span style={{ fontSize: '0.75rem', background: 'rgba(212,175,55,0.18)', borderRadius: '999px', padding: '0.2rem 0.7rem', fontWeight: 600 }}>

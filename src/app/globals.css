@@ -371,3 +371,54 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 @media (min-width: 1440px) {
   .headline { font-size: 5.25rem; }
 }
+
+/* Correctifs capture 19 déc : hero sans vide, navbar lisible.
+   Breakpoint 1024 car l'écran du téléphone dépasse 720px CSS. */
+@media (max-width: 1024px) {
+  .hero-section {
+    min-height: auto !important;
+    padding: 4.75rem 1.25rem 2.5rem !important;
+    align-items: flex-start !important;
+  }
+  section { padding-top: 3.5rem !important; padding-bottom: 3.5rem !important; }
+  .headline { font-size: clamp(2.5rem, 11.5vw, 3.6rem); }
+  .btn-primary, .btn-secondary, .btn-ghost {
+    min-height: 48px; padding: 0.8rem 1.4rem !important;
+    font-size: 0.95rem !important;
+  }
+  .player-card { height: auto !important; min-height: 600px; }
+}
+
+/* Correctifs capture 19 déc (2) : carte écrasée + boutons trop petits */
+@media (max-width: 1024px) {
+  .player-card { height: 660px !important; min-height: 660px !important; }
+  .btn-primary, .btn-secondary, .btn-ghost {
+    min-height: 56px !important;
+    padding: 1rem 1.9rem !important;
+    font-size: 1.05rem !important;
+    border-radius: 999px !important;
+  }
+}
+@media (max-width: 400px) {
+  .player-card { height: 620px !important; min-height: 620px !important; }
+}
+
+/* Carte joueur mobile repensée : compacte, lisible, sans vide */
+@media (max-width: 1024px) {
+  .player-card { height: 600px !important; min-height: 600px !important; }
+  .player-card-front { gap: 0.5rem !important; }
+  .player-photo { width: 104px !important; height: 104px !important; border-radius: 18px !important; }
+  .player-gpa { font-size: 2.1rem !important; }
+  /* Verso : une colonne, texte lisible, défilement interne */
+  .player-card-back-cols {
+    grid-template-columns: 1fr !important;
+    font-size: 1rem;
+  }
+  .player-card-back-cols > div > div {
+    font-size: 1rem !important;
+    padding: 0.45rem 0 !important;
+  }
+}
+@media (max-width: 400px) {
+  .player-card { height: 580px !important; min-height: 580px !important; }
+}
